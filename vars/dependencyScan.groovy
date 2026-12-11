@@ -1,6 +1,5 @@
 
 // Function used for checking the project dependencies 
-
 def call(Map config = [:]){
     def projectName = config.name ?: 'Application'
     def scanPath = config.scanPath ?: '.' // current directory 
@@ -9,7 +8,6 @@ def call(Map config = [:]){
     // failOnCritical 
     // failOnHigh 
  
-
     // Exclude vs Include 
     // Exclude : files or directory that will be skipped when scan
     def scanExcludes = config.scanExcludes ?: []
@@ -36,20 +34,13 @@ def call(Map config = [:]){
                     odcInstallation: 'OWASP-Dependency-Check'
                 )
 
-               // Publish vulnerability results reports  
-
+            // Publish vulnerability results reports  
              dependencyCheckPublisher(
                     pattern: '**/dependency-check-report.xml',
                     // failedTotalCritical: 0,
                     // failedTotalHigh: 0 , 
                     stopBuild: false  
                 )
-            // Archive reports
-            // archiveArtifacts(
-            //     artifacts: 'dependency-check-report/*',
-            //     allowEmptyArchive: false
-            // )
-
         echo 'Dependency-Check completed!'
     }
 }

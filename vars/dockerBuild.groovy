@@ -15,9 +15,9 @@ def call(Map config = [:]){
             text: content 
         )
     }
-    def fullImage = "${imageName}:1.0.${env.BUILD_NUMBER}"
+    //def fullImage = "${imageName}:1.0.${env.BUILD_NUMBER}"
     sh """
-    docker build -t ${fullImage} -f ${dockerfile} .
+    docker build -t ${imageName} -f ${dockerfile} .
     """
-    return fullImage 
+    return imageName
 }
