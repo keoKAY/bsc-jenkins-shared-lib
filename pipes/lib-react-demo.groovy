@@ -62,7 +62,8 @@ pipeline {
                     sonarScanV2(
                         key: "$key", 
                         command: "${scannerHome}/bin/sonar-scanner \
-                    -Dsonar.projectKey=${key} -Dsonar.exclusions=**/dependency-check-report/**,**/trivy-report.*,**/trivy-templates/**,**/node_modules/**,**/dist/**,**/coverage/**"
+                    -Dsonar.projectKey=${key} \
+                    -Dsonar.exclusions=**/dependency-check-report/**,**/trivy-report.*,**/trivy-templates/**,**/node_modules/**,**/dist/**,**/coverage/**"
                     )
                 }
             } 
@@ -98,9 +99,9 @@ pipeline {
                 """
             }
         }
-stage('Trivy Image Scan & Report') {
-    steps {
-        script {
+    stage('Trivy Image Scan & Report') {
+        steps {
+            script {
             // load the custom HTML template from the shared library (resources/trivy/html.tpl)
             writeFile(
                 file: 'trivy-templates/html.tpl',

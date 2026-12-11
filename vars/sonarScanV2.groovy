@@ -15,6 +15,15 @@ def call(Map config = [:]){
                         ${command}
                         """   
               }
+
+
                 }
+         def qualityGate = waitForQualityGate()
+
+        echo "SonarQube Quality Gate Status: ${qualityGate.status}"
+
+        if (qualityGate.status != 'OK') {
+            error "SonarQube Quality Gate failed: ${qualityGate.status}"
+        }
         }
 }
