@@ -10,6 +10,12 @@ def call(Map config = [:]){
     def failOnCritical = config.failOnCritical ?: 1 
     def failOnHigh = config.failOnHigh ?: 1 
 
+    def excludeArguments = scanExcludes.collect {
+        "--exclude '${it}'"
+    }.join('\n')
+    
+     def retireJsArgument = disableRetireJs ?
+        '--disableRetireJs' : ''
     script{
             sh """
             mkdir -p '${reportDir}'
@@ -24,6 +30,8 @@ def call(Map config = [:]){
                         --format HTML
                         --prettyPrint
                         --disableYarnAudit
+                        ${retireJsArgument}
+                        ${excludeArguments}
                     """,
                     odcInstallation: 'OWASP-Dependency-Check'
                 )

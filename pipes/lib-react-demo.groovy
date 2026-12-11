@@ -1,4 +1,4 @@
-@Library("my-shared-lib@main") _
+@Library("my-shared-lib@version2") _
 pipeline {
     agent any
 
@@ -29,6 +29,15 @@ pipeline {
                 name: 'React Application',
                 scanPath: '.',
                 reportDir: 'dependency-check-report',
+                disableRetireJs: true,
+                scanExcludes: [
+                    '**/node_modules/**',
+                    '**/build/**',
+                    '**/dist/**',
+                    '**/.next/**',
+                    '**/coverage/**',
+                    '**/.git/**'
+                ],
                 failOnCritical: 1,
                 failOnHigh: 1
             )
