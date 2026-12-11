@@ -57,10 +57,7 @@ pipeline {
                     def key = "reactjs-project"
                     sonarScanV2(
                         key: "$key", 
-                        command: "${scannerHome}/bin/sonar-scanner \
-                    -Dsonar.projectKey=${key} \
-                    -Dsonar.exclusions=**/dependency-check-report/**,**/trivy-report.*,**/trivy-templates/**,**/node_modules/**,**/dist/**,**/coverage/**
-                    "
+                        command: "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=${key} -Dsonar.exclusions=**/dependency-check-report/**,**/trivy-report.*,**/trivy-templates/**,**/node_modules/**,**/dist/**,**/coverage/**"
                     )
                 }
             } 
