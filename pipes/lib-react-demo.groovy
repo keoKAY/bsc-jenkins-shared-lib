@@ -72,7 +72,7 @@ pipeline {
                     steps {
                         script {
                             def imageName = dockerBuild(
-                                imageName: "${DH_IMAGE}", 
+                                imageName: "${FULL_IMAGE}", 
                                 dockerfile: "demo.Dockerfile", 
                                 template: "react.Dockerfile"
                             )
@@ -103,9 +103,7 @@ pipeline {
         script {
             sh """
                 set +e
-
                 mkdir -p trivy-templates
-
                 curl -fsSL \
                   https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl \
                   -o trivy-templates/html.tpl
@@ -158,6 +156,9 @@ pipeline {
 
     
         stage("Push"){
+            when{
+                expression{false }
+            }
             steps{
                 withCredentials([usernamePassword(credentialsId: 'DOCKERHUB', passwordVariable: 'PASS', usernameVariable: 'NAME')]) {
                 sh """
