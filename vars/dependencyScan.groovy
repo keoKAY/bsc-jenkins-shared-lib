@@ -1,55 +1,73 @@
 
-// Function used for checking the project dependencies 
+def call(Map config = [:]) {
 
-def call(Map config = [:]){
-    def projectName = config.name
+    def projectName = config.name ?: 'Application'
     def scanPath = config.scanPath ?: '.'
     def reportDir = config.reportDir ?: 'dependency-check-report'
     def nvdCredentials = config.nvdCredentialsId ?: 'nvd-api-key'
 
-    def failOnCritical = config.failOnCritical ?: 1 
-    def failOnHigh = config.failOnHigh ?: 1 
+    // Preserve zero as a valid threshold
+    def failOnCritical = config.containsKey('failOnCritical') ?
+        config.failOnCritical : 1
 
+    def failOnHigh = config.containsKey('failOnHigh') ?
+        config.failOnHigh : 1
+
+    // RetireJS configuration
+    def disableRetireJs = config.disableRetireJs ?: false
+
+    // Exclusions
     def scanExcludes = config.scanExcludes ?: []
+
     def excludeArguments = scanExcludes.collect {
         "--exclude '${it}'"
     }.join('\n')
 
-     def retireJsArgument = disableRetireJs ?
+    def retireJsArgument = disableRetireJs ?
         '--disableRetireJs' : ''
-    script{
-            sh """
-            mkdir -p '${reportDir}'
-            """
-            dependencyCheck(
-                    nvdCredentialsId: nvdCredentials,
-                    additionalArguments: """
-                        --project "${projectName}"
-                        --scan "${scanPath}"
-                        --out "${reportDir}"
-                        --format XML
-                        --format HTML
-                        --prettyPrint
-                        --disableYarnAudit
-                        ${retireJsArgument}
-                        ${excludeArguments}
-                    """,
-                    odcInstallation: 'OWASP-Dependency-Check'
-                )
-                // Publish the vulnerability result 
 
-             dependencyCheckPublisher(
-                    pattern: '**/dependency-check-report.xml',
-                    failedTotalCritical: failOnCritical,
-                    failedTotalHigh: failOnHigh, 
-                    stopBuild: true 
-                )
-            // Archive reports
-            archiveArtifacts(
-                artifacts: '${reportDir}/*',
-                allowEmptyArchive: false
-            )
+    script {
 
-        echo 'Dependency-Check completed!'
+        sh "mkdir -p '${reportDir}'"
+
+        dependencyCheck(
+            nvdCredentialsId: nvdCredentials,
+
+            additionalArguments: """
+                --project "${projectName}"
+                --scan "${scanPath}"
+                --out "${reportDir}"
+                --format XML
+                --format HTML
+                --prettyPrint
+                --disableYarnAudit
+                ${retireJsArgument}
+                ${excludeArguments}
+            """,
+
+            odcInstallation: 'OWASP-Dependency-Check'
+        )
+
+        // Verify generated reports
+        sh """
+            test -s '${reportDir}/dependency-check-report.xml'
+            test -s '${reportDir}/dependency-check-report.html'
+        """
+
+        // Archive reports before enforcing thresholds
+        archiveArtifacts(
+            artifacts: "${reportDir}/*",
+            allowEmptyArchive: false
+        )
+
+        // Publish vulnerability results
+        dependencyCheckPublisher(
+            pattern: "${reportDir}/dependency-check-report.xml",
+            failedTotalCritical: failOnCritical,
+            failedTotalHigh: failOnHigh,
+            stopBuild: true
+        )
+
+        echo "Dependency-Check completed for ${projectName}"
     }
 }
