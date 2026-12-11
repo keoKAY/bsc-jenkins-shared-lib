@@ -2,17 +2,24 @@
 // Function used for checking the project dependencies 
 
 def call(Map config = [:]){
-    def projectName = config.name 
+    def projectName = config.name
+    def scanPath = config.scanPath ?: '.'
+    def reportDir = config.reportDir ?: 'dependency-check-report'
+    def nvdCredentials = config.nvdCredentialsId ?: 'nvd-api-key'
+
+    def failOnCritical = config.failOnCritical ?: 1 
+    def failOnHigh = config.failOnHigh ?: 1 
+
     script{
             sh """
-            mkdir -p dependency-check-report
+            mkdir -p '${reportDir}'
             """
             dependencyCheck(
-                    nvdCredentialsId: "nvd-api-key",
+                    nvdCredentialsId: nvdCredentials,
                     additionalArguments: """
                         --project "${projectName}"
-                        --scan .
-                        --out dependency-check-report
+                        --scan "${scanPath}"
+                        --out "${reportDir}"
                         --format XML
                         --format HTML
                         --prettyPrint
@@ -20,15 +27,17 @@ def call(Map config = [:]){
                     """,
                     odcInstallation: 'OWASP-Dependency-Check'
                 )
+                // Publish the vulnerability result 
+
              dependencyCheckPublisher(
                     pattern: '**/dependency-check-report.xml',
-                    failedTotalCritical: 1,
-                    failedTotalHigh: 1, 
+                    failedTotalCritical: failOnCritical,
+                    failedTotalHigh: failOnHigh, 
                     stopBuild: true 
                 )
             // Archive reports
             archiveArtifacts(
-                artifacts: 'dependency-check-report/*',
+                artifacts: '${reportDir}/*',
                 allowEmptyArchive: false
             )
 

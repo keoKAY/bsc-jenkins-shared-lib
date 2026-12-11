@@ -18,18 +18,24 @@ pipeline {
                 git 'https://github.com/keoKAY/reactjs-devop8-template.git'
             }
         }
-
-        stage("OWSAP Dependency Check"){
-            steps{
-                sh "npm install "
-                script{
-                    dependenciesCheck(
-                        name: "${env.JOB_NAME}"
-                    )
-                }
-            }
+    stage("Install Dependencies "){
+        steps{
+            sh 'npm ci' // clean install 
         }
-        stage('Sonarqube Scan V2'){
+    }
+    stage('Dependency Check') {
+        steps {
+            dependencyScan(
+                name: 'React Application',
+                scanPath: '.',
+                reportDir: 'dependency-check-report',
+                failOnCritical: 1,
+                failOnHigh: 1
+            )
+        }
+    }
+    
+     stage('Sonarqube Scan V2'){
              environment {
                 scannerHome= tool 'sonar-scanner' 
             }
