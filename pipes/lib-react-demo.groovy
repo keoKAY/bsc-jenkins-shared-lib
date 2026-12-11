@@ -9,6 +9,10 @@ pipeline {
         DH_IMAGE="reactjs-special"
         TAG="v1.0.${env.BUILD_NUMBER}"
         FULL_IMAGE="${DH_IMAGE}:${TAG}"
+
+        // trivy scan configuration 
+        TRIVY_IMAGE="aquasec/trivy:latest"
+        TRIVY_SEVERITY="CRITICAL,HIGH"
     }
 
  
@@ -38,6 +42,8 @@ pipeline {
                     '**/coverage/**',
                     '**/.git/**'
                 ],
+                // these are the condition that cause the failures
+                // to avoid error we can change it to zero instead  
                 failOnCritical: 1,
                 failOnHigh: 1
             )

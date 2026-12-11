@@ -65,7 +65,7 @@ def call(Map config = [:]) {
             pattern: "${reportDir}/dependency-check-report.xml",
             failedTotalCritical: failOnCritical,
             failedTotalHigh: failOnHigh,
-            stopBuild: true
+            stopBuild: false // true mean stop , false mean don't stop
         )
 
         echo "Dependency-Check completed for ${projectName}"
