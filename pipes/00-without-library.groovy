@@ -1,3 +1,14 @@
+// =============================================================================
+// 00 — A pipeline WITHOUT the shared library (the starting point of the course)
+//
+// Everything is written by hand: Sonar, Quality Gate, docker build, push.
+// Copy this into 10 projects and you have 10 copies to fix when something
+// changes. That is the problem the shared library solves; compare with 03.
+//
+// ⚠️  Kept for teaching. Two things here are NOT good practice; see 02 for the fix:
+//    - `docker login -p $PASS` puts the password on the command line
+//    - the image is pushed without any vulnerability scan
+// =============================================================================
 pipeline {
     agent any
 

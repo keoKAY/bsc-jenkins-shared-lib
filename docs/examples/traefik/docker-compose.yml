@@ -1,0 +1,42 @@
+# =============================================================================
+# Traefik for the Docker worker: run this ONCE on the worker VM.
+#
+#   docker network create traefik          # the network apps join (deploy.network)
+#   docker compose up -d                   # from this folder
+#
+# Then deploy with:   deploy: [enabled: true, host: 'deploy@<worker-ip>', domain: 'app.example.com']
+# and point app.example.com (DNS, or /etc/hosts in a lab) to the worker's IP.
+#
+# Dashboard: http://<worker-ip>:8080  (lab only, remove `--api.insecure` in production)
+# =============================================================================
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false     # only containers with traefik.enable=true
+      - --providers.docker.network=traefik
+      - --entrypoints.web.address=:80
+      - --api.insecure=true                           # dashboard on :8080 (lab only)
+      # ---- HTTPS with Let's Encrypt: uncomment, then use
+      # ---- deploy: [traefik: [entrypoint: 'websecure', certResolver: 'letsencrypt']]
+      # - --entrypoints.websecure.address=:443
+      # - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      # - --certificatesresolvers.letsencrypt.acme.email=you@example.com
+      # - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      # - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      # - "443:443"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # - ./letsencrypt:/letsencrypt
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true

@@ -1,0 +1,20 @@
+# Default .dockerignore written by vars/resolveDockerfile.groovy when the app has none.
+# Paths are relative to the app folder (the Docker build context).
+# Keeping these out makes builds faster and stops secrets/build junk leaking into images.
+.git
+.gitignore
+node_modules
+target
+build
+dist
+.next
+coverage
+.venv
+venv
+__pycache__
+*.pyc
+.scannerwork
+dependency-check-report
+reports
+.env
+.env.*
