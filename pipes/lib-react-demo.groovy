@@ -98,16 +98,17 @@ pipeline {
                 """
             }
         }
-    stage('Trivy Image Scan & Report') {
+stage('Trivy Image Scan & Report') {
     steps {
         script {
+            // load the custom HTML template from the shared library (resources/trivy/html.tpl)
+            writeFile(
+                file: 'trivy-templates/html.tpl',
+                text: libraryResource('trivy/html.tpl')
+            )
+
             sh """
                 set +e
-                mkdir -p trivy-templates
-                curl -fsSL \
-                  https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl \
-                  -o trivy-templates/html.tpl
-
                 echo "Generating Trivy JSON report..."
 
                 docker run --rm \
