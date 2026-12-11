@@ -10,10 +10,11 @@ def call(Map config = [:]){
     def failOnCritical = config.failOnCritical ?: 1 
     def failOnHigh = config.failOnHigh ?: 1 
 
+    def scanExcludes = config.scanExcludes ?: []
     def excludeArguments = scanExcludes.collect {
         "--exclude '${it}'"
     }.join('\n')
-    
+
      def retireJsArgument = disableRetireJs ?
         '--disableRetireJs' : ''
     script{
